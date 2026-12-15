@@ -7,6 +7,7 @@ import { MenuOutlined, ArrowRightOutlined } from "@ant-design/icons";
 
 const navLinks = [
   { label: "Hizmetler", href: "#hizmetler" },
+  { label: "Ticaret", href: "#ticaret" },
   { label: "Canlı Demolar", href: "#demolar" },
   { label: "Çalışma Süreci", href: "#surec" },
   { label: "Teklif Al", href: "#teklif" },
