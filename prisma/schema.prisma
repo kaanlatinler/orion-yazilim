@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("ADMIN")
+  createdAt DateTime @default(now())
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique
+  category    String   // "WEB_SYSTEM", "SAAS", "AUTOMATION"
+  clientType  String   // "Hukuk Bürosu", "Diş Kliniği", "Emlak & Mühendislik", "Restoran POS"
+  summary     String   @db.Text
+  description String   @db.LongText
+  demoUrl     String?
+  repoUrl     String?
+  coverImage  String
+  techStack   Json     // ["Next.js", "MySQL", "Prisma", "Ant Design"]
+  featured    Boolean  @default(false)
+  order       Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Lead {
+  id          Int      @id @default(autoincrement())
+  fullName    String
+  companyName String?
+  email       String
+  phone       String
+  serviceType String   // "Kurumsal Web", "Özel SaaS", "Otomasyon & Bot", "Diğer"
+  budgetRange String?
+  message     String   @db.Text
+  status      String   @default("NEW") // "NEW", "CONTACTED", "PROPOSAL_SENT", "WON", "ARCHIVED"
+  notes       String?  @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model SiteSetting {
+  id          Int      @id @default(1)
+  companyName String   @default("Orion Yazılım")
+  tagline     String   @default("İşletmeler İçin Ölçeklenebilir Dijital Sistemler")
+  email       String   @default("iletisim@orionyazilim.com")
+  phone       String   @default("+90 555 000 00 00")
+  whatsapp    String   @default("905550000000")
+  address     String   @default("Antalya, Türkiye")
+  updatedAt   DateTime @updatedAt
+}
