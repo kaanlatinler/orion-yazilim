@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/public/Navbar";
 import { HeroSection } from "@/components/public/HeroSection";
 import { ServicesSection } from "@/components/public/ServicesSection";
+import { TradeSection } from "@/components/public/TradeSection";
 import { DemoShowcase, ProjectItem } from "@/components/public/DemoShowcase";
 import { ContactSection } from "@/components/public/ContactSection";
 
@@ -33,6 +34,7 @@ export default async function HomePage() {
       <main className="flex-1">
         <HeroSection />
         <ServicesSection />
+        <TradeSection />
         <DemoShowcase projects={projects} />
         <ContactSection
           email={settings?.email}
