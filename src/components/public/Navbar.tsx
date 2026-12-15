@@ -66,11 +66,6 @@ export function Navbar({
 
         {/* Aksiyon Butonları */}
         <div className="hidden md:flex items-center gap-3">
-          <Link href="/admin/login">
-            <Button type="text" className="text-slate-600 font-medium">
-              Yönetim
-            </Button>
-          </Link>
           <a href="#teklif">
             <Button
               type="primary"

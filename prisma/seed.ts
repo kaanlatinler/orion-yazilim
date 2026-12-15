@@ -2,15 +2,29 @@ import 'dotenv/config';
 import { prisma } from '../src/lib/prisma';
 import bcrypt from 'bcryptjs';
 
+function requireEnv(name: string): string {
+  const value = process.env[name]?.trim();
+  if (!value) {
+    throw new Error(`${name} ortam değişkeni gerekli (.env dosyasına ekleyin).`);
+  }
+  return value;
+}
+
 async function main() {
-  const hashedPassword = await bcrypt.hash('Orion2026!', 10);
+  const adminEmail = requireEnv('ADMIN_EMAIL');
+  const adminPassword = requireEnv('ADMIN_PASSWORD');
+  if (adminPassword.length < 12) {
+    throw new Error('ADMIN_PASSWORD en az 12 karakter olmalı.');
+  }
+  const adminName = process.env.ADMIN_NAME?.trim() || 'Yönetici';
+  const hashedPassword = await bcrypt.hash(adminPassword, 12);
 
   await prisma.user.upsert({
-    where: { email: 'admin@orionyazilim.com' },
+    where: { email: adminEmail },
     update: {},
     create: {
-      email: 'admin@orionyazilim.com',
-      name: 'Kaan Latinler',
+      email: adminEmail,
+      name: adminName,
       password: hashedPassword,
       role: 'ADMIN',
     },
@@ -23,8 +37,10 @@ async function main() {
       companyName: 'Orion Yazılım',
       tagline: 'İşletmeler İçin Yüksek Performanslı Yazılım Mimarileri',
       email: 'iletisim@orionyazilim.com',
-      phone: '+90 555 000 00 00',
-      whatsapp: '905550000000',
+      // Gerçek numaralar .env üzerinden ya da admin panelindeki Ayarlar sayfasından girilir.
+      // Boş bırakılırsa sitede telefon/WhatsApp butonu gösterilmez.
+      phone: process.env.SITE_PHONE?.trim() || '',
+      whatsapp: process.env.SITE_WHATSAPP?.trim() || '',
       address: 'Antalya, Türkiye',
     },
   });

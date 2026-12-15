@@ -126,7 +126,7 @@ export function HeroSection() {
                 <span className="w-3 h-3 rounded-full bg-emerald-500" />
               </div>
               <span className="text-xs font-mono text-slate-400">
-                orion-core // production
+                projeniz // yayında
               </span>
             </div>
 
@@ -134,28 +134,28 @@ export function HeroSection() {
               <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-400 uppercase tracking-wider">
-                    Mimari Altyapı
+                    Web Sitesi & Uygulama
                   </p>
                   <p className="text-base font-semibold mt-0.5">
-                    Next.js App Router + TypeScript
+                    Hızlı, güvenli ve mobil uyumlu
                   </p>
                 </div>
                 <span className="px-2.5 py-1 text-xs font-mono rounded bg-emerald-500/15 text-emerald-400">
-                  ACTIVE
+                  CANLI
                 </span>
               </div>
 
               <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-400 uppercase tracking-wider">
-                    Veri & ORM Katmanı
+                    Yönetim Paneli
                   </p>
                   <p className="text-base font-semibold mt-0.5">
-                    MySQL + Prisma Enterprise
+                    İçeriğinizi kendiniz yönetin
                   </p>
                 </div>
                 <span className="px-2.5 py-1 text-xs font-mono rounded bg-blue-500/15 text-blue-400">
-                  99.98% SLA
+                  SİZDE
                 </span>
               </div>
 

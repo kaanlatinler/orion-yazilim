@@ -19,10 +19,14 @@ interface ContactProps {
 
 export function ContactSection({
   email = "iletisim@orionyazilim.com",
-  phone = "+90 555 000 00 00",
-  whatsapp = "905550000000",
+  phone = "",
+  whatsapp = "",
   address = "Antalya, Türkiye",
 }: ContactProps) {
+  // Yer tutucu (555 000 00 00) veya boş numara ziyaretçiye gösterilmez.
+  const whatsappDigits = whatsapp.replace(/\D/g, "");
+  const hasRealWhatsapp =
+    whatsappDigits.length >= 10 && !whatsappDigits.endsWith("5550000000");
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const { message } = App.useApp();
@@ -44,7 +48,7 @@ export function ContactSection({
       form.resetFields();
     } catch {
       message.error(
-        "Bir hata oluştu. Lütfen WhatsApp üzerinden veya tekrar deneyerek ulaşın.",
+        "Bir hata oluştu. Lütfen tekrar deneyin veya e-posta ile ulaşın.",
       );
     } finally {
       setLoading(false);
@@ -77,9 +81,10 @@ export function ContactSection({
                 <EnvironmentOutlined className="text-blue-400 text-lg" />
                 <span>{address}</span>
               </div>
+              {hasRealWhatsapp && (
               <div className="pt-4">
                 <a
-                  href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
+                  href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
                     "Merhaba Orion Yazılım, yeni bir yazılım projesi hakkında bilgi almak istiyorum.",
                   )}`}
                   target="_blank"
@@ -90,10 +95,11 @@ export function ContactSection({
                     icon={<WhatsAppOutlined />}
                     className="bg-emerald-600 hover:bg-emerald-500 text-white border-0 font-semibold"
                   >
-                    WhatsApp ile Hızlı Görüş ({phone})
+                    WhatsApp ile Hızlı Görüş{phone ? ` (${phone})` : ""}
                   </Button>
                 </a>
               </div>
+              )}
             </div>
           </Reveal>
         </div>

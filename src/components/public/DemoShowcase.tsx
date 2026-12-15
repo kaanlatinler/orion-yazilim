@@ -5,7 +5,6 @@ import { Segmented, Tag, Button, Drawer, Modal, Spin } from "antd";
 import {
   ExportOutlined,
   EyeOutlined,
-  CodeOutlined,
   DesktopOutlined,
   TabletOutlined,
   MobileOutlined,
@@ -111,9 +110,7 @@ export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
                       <span className="w-2.5 h-2.5 rounded-full bg-slate-300 group-hover:bg-emerald-400 transition-colors" />
                     </div>
                     <span className="text-[11px] font-mono text-slate-500 truncate max-w-[220px]">
-                      {hasLiveUrl
-                        ? project.demoUrl!.replace("https://", "")
-                        : `${project.slug}.orionyazilim.com`}
+                      {hasLiveUrl ? "Canlı demo" : "Örnek çalışma"}
                     </span>
                     <Tag color="blue" className="m-0 text-[11px]">
                       {project.clientType}
@@ -130,36 +127,16 @@ export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
                           className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                         />
                         <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent flex flex-col justify-end p-6">
-                          <div className="flex flex-wrap gap-1.5 mb-2">
-                            {project.techStack.map((tech) => (
-                              <span
-                                key={tech}
-                                className="px-2 py-0.5 text-[10px] font-mono rounded bg-black/50 text-white backdrop-blur-xs"
-                              >
-                                {tech}
-                              </span>
-                            ))}
-                          </div>
                           <h3 className="text-xl font-bold text-white leading-snug">
                             {project.title}
                           </h3>
                         </div>
                       </>
                     ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-6 flex flex-col justify-between">
-                        <div className="flex flex-wrap gap-1.5 z-10">
-                          {project.techStack.map((tech) => (
-                            <span
-                              key={tech}
-                              className="px-2.5 py-0.5 text-[11px] font-mono rounded bg-white/10 text-white/90"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
+                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-6 flex flex-col justify-end">
                         <div className="z-10">
                           <p className="text-xs uppercase tracking-widest text-blue-300 font-semibold">
-                            Orion Production Build
+                            {project.clientType}
                           </p>
                           <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">
                             {project.title}
@@ -181,7 +158,7 @@ export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
                         icon={<EyeOutlined />}
                         onClick={() => setSelectedProject(project)}
                       >
-                        Teknik Detay
+                        Detayları Gör
                       </Button>
 
                       {hasLiveUrl ? (
@@ -234,9 +211,6 @@ export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
               <div>
                 <span className="font-bold text-slate-900">
                   {livePreviewProject.title}
-                </span>
-                <span className="ml-3 text-xs font-mono text-slate-400 hidden sm:inline">
-                  {livePreviewProject.demoUrl}
                 </span>
               </div>
 
@@ -324,19 +298,6 @@ export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
               <p className="mt-4 text-slate-700 leading-relaxed text-base">
                 {selectedProject.description}
               </p>
-            </div>
-
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3 flex items-center gap-1.5">
-                <CodeOutlined /> Kullanılan Teknolojiler
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {selectedProject.techStack.map((tech) => (
-                  <Tag key={tech} className="px-3 py-1 text-sm">
-                    {tech}
-                  </Tag>
-                ))}
-              </div>
             </div>
 
             <div className="pt-6 border-t border-slate-100 flex flex-col gap-3">
