@@ -1,118 +1,136 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { Button, Drawer } from "antd";
-import { MenuOutlined, ArrowRightOutlined } from "@ant-design/icons";
+import { AnimatePresence, motion } from "framer-motion";
+import { Menu, X, ArrowUpRight } from "lucide-react";
+import { OrionWordmark } from "@/components/orion/Logo";
 
 const navLinks = [
   { label: "Hizmetler", href: "#hizmetler" },
   { label: "Satış", href: "#satis" },
-  { label: "Canlı Demolar", href: "#demolar" },
-  { label: "Çalışma Süreci", href: "#surec" },
-  { label: "Teklif Al", href: "#teklif" },
+  { label: "Süreç", href: "#surec" },
+  { label: "İşler", href: "#isler" },
+  { label: "İletişim", href: "#teklif" },
 ];
 
 export function Navbar({
-  companyName = "Orion Yazılım",
+  companyName = "Orion Development",
+  showWork = true,
 }: {
   companyName?: string;
+  showWork?: boolean;
 }) {
+  const links = showWork ? navLinks : navLinks.filter((l) => l.href !== "#isler");
   const [scrolled, setScrolled] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
-    <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/85 backdrop-blur-md border-b border-slate-200/80 py-3 shadow-xs"
-          : "bg-transparent py-5"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-        {/* Marka Logosu */}
-        <Link href="/" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-lg bg-slate-950 flex items-center justify-center text-white font-bold tracking-tighter text-lg group-hover:bg-blue-700 transition-colors">
-            O<span className="text-blue-400">.</span>
-          </div>
-          <div className="flex flex-col">
-            <span className="font-bold text-slate-950 tracking-tight text-lg leading-none">
-              {companyName}
-            </span>
-            <span className="text-[10px] uppercase tracking-[0.2em] text-slate-500 mt-0.5">
-              Software Engineering
-            </span>
-          </div>
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4">
+      <div
+        className={`mx-auto flex max-w-6xl items-center justify-between rounded-2xl px-4 py-2.5 transition-all duration-500 sm:px-5 ${
+          scrolled
+            ? "border border-white/10 bg-space/70 shadow-[0_10px_40px_-15px_rgba(0,0,0,0.8)] backdrop-blur-xl"
+            : "border border-transparent"
+        }`}
+      >
+        <Link href="/" aria-label={`${companyName} ana sayfa`} className="rounded-lg">
+          <OrionWordmark name={companyName} />
         </Link>
 
-        {/* Masaüstü Menü */}
-        <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((item) => (
+        <nav
+          aria-label="Ana menü"
+          className="hidden items-center md:flex"
+          onPointerLeave={() => setHovered(null)}
+        >
+          {links.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-slate-600 hover:text-blue-700 transition-colors"
+              onPointerEnter={() => setHovered(item.href)}
+              className="relative px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:text-white"
             >
+              {hovered === item.href && (
+                <motion.span
+                  layoutId="nav-pill"
+                  className="absolute inset-0 -z-10 rounded-full bg-white/[0.07]"
+                  transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                />
+              )}
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Aksiyon Butonları */}
-        <div className="hidden md:flex items-center gap-3">
-          <a href="#teklif">
-            <Button
-              type="primary"
-              icon={<ArrowRightOutlined />}
-              iconPlacement="end"
-            >
-              Proje Başlat
-            </Button>
-          </a>
-        </div>
+        <a
+          href="#teklif"
+          className="group hidden items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-space transition-shadow hover:shadow-[0_0_30px_-4px_rgba(255,154,98,0.7)] md:inline-flex"
+        >
+          Proje başlat
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+        </a>
 
-        {/* Mobil Menü Tetikleyici */}
-        <div className="md:hidden">
-          <Button
-            type="text"
-            icon={<MenuOutlined className="text-lg" />}
-            onClick={() => setMobileOpen(true)}
-          />
-        </div>
+        <button
+          type="button"
+          className="rounded-lg p-2 text-white md:hidden"
+          aria-label={open ? "Menüyü kapat" : "Menüyü aç"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          onClick={() => setOpen((v) => !v)}
+        >
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
       </div>
 
-      <Drawer
-        title={companyName}
-        placement="right"
-        onClose={() => setMobileOpen(false)}
-        open={mobileOpen}
-        size={280}
-      >
-        <div className="flex flex-col gap-5">
-          {navLinks.map((item) => (
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Mobil menü"
+            initial={{ opacity: 0, y: -12, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.98 }}
+            transition={{ duration: 0.2 }}
+            className="mx-auto mt-2 max-w-6xl rounded-2xl border border-white/10 bg-space-2/95 p-3 backdrop-blur-xl md:hidden"
+          >
+            {links.map((item, i) => (
+              <motion.a
+                key={item.href}
+                href={item.href}
+                onClick={() => setOpen(false)}
+                initial={{ opacity: 0, x: -8 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.04 * i }}
+                className="block rounded-xl px-4 py-3 text-base font-medium text-slate-200 hover:bg-white/5"
+              >
+                {item.label}
+              </motion.a>
+            ))}
             <a
-              key={item.href}
-              href={item.href}
-              onClick={() => setMobileOpen(false)}
-              className="text-base font-medium text-slate-800 hover:text-blue-700"
+              href="#teklif"
+              onClick={() => setOpen(false)}
+              className="mt-2 block rounded-xl bg-white px-4 py-3 text-center font-semibold text-space"
             >
-              {item.label}
+              Proje başlat
             </a>
-          ))}
-          <hr className="border-slate-100" />
-          <a href="#teklif" onClick={() => setMobileOpen(false)}>
-            <Button type="primary" block size="large">
-              Ücretsiz Teklif Al
-            </Button>
-          </a>
-        </div>
-      </Drawer>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

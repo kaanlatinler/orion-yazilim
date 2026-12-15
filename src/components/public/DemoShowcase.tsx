@@ -1,17 +1,26 @@
 "use client";
 
-import React, { useState } from "react";
-import { Segmented, Tag, Button, Drawer, Modal, Spin } from "antd";
+import React, { useMemo, useState } from "react";
+import { ConfigProvider, Drawer, Modal, Spin } from "antd";
 import {
-  ExportOutlined,
-  EyeOutlined,
-  DesktopOutlined,
-  TabletOutlined,
-  MobileOutlined,
-  PlaySquareOutlined,
-} from "@ant-design/icons";
-import { motion, AnimatePresence } from "framer-motion";
+  AnimatePresence,
+  LayoutGroup,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import {
+  ArrowUpRight,
+  Eye,
+  Monitor,
+  Play,
+  Smartphone,
+  Tablet,
+} from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
+import { orionDarkTheme } from "@/lib/theme";
 
 export interface ProjectItem {
   id: number;
@@ -29,302 +38,349 @@ export interface ProjectItem {
 const categoryOptions = [
   { label: "Tümü", value: "ALL" },
   { label: "Kurumsal Web", value: "WEB_SYSTEM" },
-  { label: "SaaS Platformları", value: "SAAS" },
+  { label: "SaaS", value: "SAAS" },
   { label: "Otomasyon", value: "AUTOMATION" },
 ];
 
+type Viewport = "DESKTOP" | "TABLET" | "MOBILE";
+const viewports: { value: Viewport; label: string; icon: React.ElementType; width: string }[] = [
+  { value: "DESKTOP", label: "Masaüstü", icon: Monitor, width: "100%" },
+  { value: "TABLET", label: "Tablet", icon: Tablet, width: "768px" },
+  { value: "MOBILE", label: "Mobil", icon: Smartphone, width: "390px" },
+];
+
+const hasLive = (p: ProjectItem) => Boolean(p.demoUrl && p.demoUrl !== "#");
+const hasValidImage = (img: string) => Boolean(img) && img.startsWith("/uploads/");
+
+/** Kapak görseli yoksa projeye özgü, deterministik bir mini yıldız haritası çizer */
+function skyPoints(seed: string) {
+  let h = 0;
+  for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rnd = () => ((h = (h * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+  return Array.from({ length: 6 }, () => ({ x: 40 + rnd() * 320, y: 30 + rnd() * 160, r: 1.5 + rnd() * 2.5 }));
+}
+
+function SkyCover({ seed }: { seed: string }) {
+  const pts = useMemo(() => skyPoints(seed), [seed]);
+  return (
+    <svg viewBox="0 0 400 220" className="absolute inset-0 h-full w-full" aria-hidden="true">
+      <polyline
+        points={pts.map((p) => `${p.x},${p.y}`).join(" ")}
+        fill="none"
+        stroke="rgba(156,192,255,0.35)"
+        strokeWidth="1"
+      />
+      {pts.map((p, i) => (
+        <circle key={i} cx={p.x} cy={p.y} r={p.r} fill={i === 0 ? "#ff9a62" : "#dbe6ff"} />
+      ))}
+    </svg>
+  );
+}
+
+function ProjectCard({
+  project,
+  onDetail,
+  onPreview,
+}: {
+  project: ProjectItem;
+  onDetail: () => void;
+  onPreview: () => void;
+}) {
+  const reduce = useReducedMotion();
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rx = useSpring(useTransform(my, [-0.5, 0.5], [5, -5]), { stiffness: 200, damping: 20 });
+  const ry = useSpring(useTransform(mx, [-0.5, 0.5], [-6, 6]), { stiffness: 200, damping: 20 });
+  const live = hasLive(project);
+
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.35 }}
+      onPointerMove={(e) => {
+        if (reduce) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        mx.set((e.clientX - r.left) / r.width - 0.5);
+        my.set((e.clientY - r.top) / r.height - 0.5);
+      }}
+      onPointerLeave={() => {
+        mx.set(0);
+        my.set(0);
+      }}
+      style={{ rotateX: rx, rotateY: ry, transformPerspective: 1000 }}
+      className="group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] transition-colors hover:border-white/25"
+    >
+      <div className="relative h-56 overflow-hidden bg-gradient-to-br from-space-2 via-[#101735] to-[#1b1230]">
+        {hasValidImage(project.coverImage) ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={project.coverImage}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+          />
+        ) : (
+          <div className="absolute inset-0 transition-transform duration-700 group-hover:scale-110">
+            <SkyCover seed={project.slug} />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-gradient-to-t from-space via-space/30 to-transparent" />
+        <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-space/60 px-3 py-1 text-[11px] font-medium text-slate-200 backdrop-blur">
+          {project.clientType}
+        </span>
+        <h3 className="absolute bottom-4 left-5 right-5 font-display text-xl font-bold leading-snug text-white sm:text-2xl">
+          {project.title}
+        </h3>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between p-6">
+        <p className="text-[15px] leading-relaxed text-slate-400">{project.summary}</p>
+
+        <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
+          <button
+            type="button"
+            onClick={onDetail}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-4 py-2 text-sm text-slate-200 transition-colors hover:border-white/40 hover:text-white"
+          >
+            <Eye className="h-4 w-4" aria-hidden="true" /> Detaylar
+          </button>
+          {live ? (
+            <>
+              <button
+                type="button"
+                onClick={onPreview}
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-semibold text-space transition-shadow hover:shadow-[0_0_30px_-6px_rgba(156,192,255,0.9)]"
+              >
+                <Play className="h-4 w-4" aria-hidden="true" /> Canlı önizle
+              </button>
+              <a
+                href={project.demoUrl!}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${project.title} demosunu yeni sekmede aç`}
+                className="ml-auto rounded-full p-2 text-slate-400 transition-colors hover:text-white"
+              >
+                <ArrowUpRight className="h-5 w-5" />
+              </a>
+            </>
+          ) : (
+            <a
+              href="#teklif"
+              className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-rigel transition-colors hover:text-white"
+            >
+              Benzerini isteyin <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
+          )}
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
 export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
-  const [filter, setFilter] = useState<string>("ALL");
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
-    null,
-  );
-  const [livePreviewProject, setLivePreviewProject] =
-    useState<ProjectItem | null>(null);
-  const [viewport, setViewport] = useState<"DESKTOP" | "TABLET" | "MOBILE">(
-    "DESKTOP",
-  );
+  const [filter, setFilter] = useState("ALL");
+  const [selected, setSelected] = useState<ProjectItem | null>(null);
+  const [preview, setPreview] = useState<ProjectItem | null>(null);
+  const [viewport, setViewport] = useState<Viewport>("DESKTOP");
   const [iframeLoading, setIframeLoading] = useState(true);
 
-  const filtered =
-    filter === "ALL" ? projects : projects.filter((p) => p.category === filter);
+  // Sadece içinde proje olan kategorileri göster
+  const tabs = categoryOptions.filter(
+    (c) => c.value === "ALL" || projects.some((p) => p.category === c.value),
+  );
+  const filtered = filter === "ALL" ? projects : projects.filter((p) => p.category === filter);
 
-  const hasValidImage = (img: string) => img && img.startsWith("/uploads/");
-
-  const openLivePreview = (project: ProjectItem) => {
+  const openPreview = (p: ProjectItem) => {
     setViewport("DESKTOP");
     setIframeLoading(true);
-    setLivePreviewProject(project);
-  };
-
-  const getViewportWidth = () => {
-    if (viewport === "MOBILE") return "390px";
-    if (viewport === "TABLET") return "768px";
-    return "100%";
+    setPreview(p);
   };
 
   return (
-    <section id="demolar" className="py-24 bg-white border-t border-slate-100">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="isler" className="relative py-28">
+      <div className="mx-auto max-w-6xl px-6">
         <Reveal>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
-                Canlı Demo & Referans Vitrini
-              </span>
-              <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-950 tracking-tight">
-                Geliştirdiğimiz sistemleri canlı test edin
+              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-betelgeuse">
+                04 · Seçili işler
+              </p>
+              <h2 className="mt-4 max-w-xl font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                Anlatmak yerine <span className="text-gradient-orion">gösterelim.</span>
               </h2>
+              <p className="mt-4 max-w-lg text-slate-400">
+                Canlı demoları buradan, gerçek bir ziyaretçi gibi deneyebilirsiniz.
+              </p>
             </div>
 
-            <Segmented
-              size="large"
-              options={categoryOptions}
-              value={filter}
-              onChange={(val) => setFilter(val as string)}
-            />
+            {tabs.length > 2 && (
+              <LayoutGroup id="work-tabs">
+                <div
+                  role="tablist"
+                  aria-label="Proje kategorileri"
+                  className="flex flex-wrap gap-1 rounded-full border border-white/10 bg-white/[0.03] p-1"
+                >
+                  {tabs.map((c) => {
+                    const on = filter === c.value;
+                    return (
+                      <button
+                        key={c.value}
+                        role="tab"
+                        aria-selected={on}
+                        onClick={() => setFilter(c.value)}
+                        className={`relative rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                          on ? "text-space" : "text-slate-300 hover:text-white"
+                        }`}
+                      >
+                        {on && (
+                          <motion.span
+                            layoutId="work-tab-pill"
+                            className="absolute inset-0 rounded-full bg-white"
+                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          />
+                        )}
+                        <span className="relative">{c.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </LayoutGroup>
+            )}
           </div>
         </Reveal>
 
-        <motion.div layout className="mt-12 grid md:grid-cols-2 gap-8">
+        <motion.div layout className="mt-14 grid gap-6 md:grid-cols-2">
           <AnimatePresence mode="popLayout">
-            {filtered.map((project) => {
-              const hasLiveUrl = Boolean(
-                project.demoUrl && project.demoUrl !== "#",
-              );
-
-              return (
-                <motion.div
-                  layout
-                  key={project.id}
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.97 }}
-                  transition={{ duration: 0.3 }}
-                  className="group rounded-2xl border border-slate-200 bg-white overflow-hidden hover:shadow-xl hover:border-blue-300 transition-all duration-300 flex flex-col"
-                >
-                  {/* Tarayıcı Çerçevesi */}
-                  <div className="bg-slate-100 px-4 py-2.5 border-b border-slate-200 flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-300 group-hover:bg-rose-400 transition-colors" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-300 group-hover:bg-amber-400 transition-colors" />
-                      <span className="w-2.5 h-2.5 rounded-full bg-slate-300 group-hover:bg-emerald-400 transition-colors" />
-                    </div>
-                    <span className="text-[11px] font-mono text-slate-500 truncate max-w-[220px]">
-                      {hasLiveUrl ? "Canlı demo" : "Örnek çalışma"}
-                    </span>
-                    <Tag color="blue" className="m-0 text-[11px]">
-                      {project.clientType}
-                    </Tag>
-                  </div>
-
-                  {/* Ekran Görüntüsü veya Mimari Kart */}
-                  <div className="relative h-60 bg-slate-900 overflow-hidden">
-                    {hasValidImage(project.coverImage) ? (
-                      <>
-                        <img
-                          src={project.coverImage}
-                          alt={project.title}
-                          className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent flex flex-col justify-end p-6">
-                          <h3 className="text-xl font-bold text-white leading-snug">
-                            {project.title}
-                          </h3>
-                        </div>
-                      </>
-                    ) : (
-                      <div className="w-full h-full bg-gradient-to-br from-slate-900 via-slate-800 to-blue-950 p-6 flex flex-col justify-end">
-                        <div className="z-10">
-                          <p className="text-xs uppercase tracking-widest text-blue-300 font-semibold">
-                            {project.clientType}
-                          </p>
-                          <h3 className="text-xl sm:text-2xl font-bold text-white mt-1">
-                            {project.title}
-                          </h3>
-                        </div>
-                        <div className="absolute -right-10 -bottom-10 w-48 h-48 rounded-full border border-white/10 group-hover:scale-110 transition-transform duration-500" />
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Alt İçerik & Aksiyonlar */}
-                  <div className="p-6 flex-1 flex flex-col justify-between">
-                    <p className="text-slate-600 text-sm leading-relaxed">
-                      {project.summary}
-                    </p>
-
-                    <div className="mt-6 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                      <Button
-                        icon={<EyeOutlined />}
-                        onClick={() => setSelectedProject(project)}
-                      >
-                        Detayları Gör
-                      </Button>
-
-                      {hasLiveUrl ? (
-                        <div className="flex items-center gap-2">
-                          <Button
-                            type="primary"
-                            icon={<PlaySquareOutlined />}
-                            onClick={() => openLivePreview(project)}
-                          >
-                            Canlı Önizle
-                          </Button>
-                          <a
-                            href={project.demoUrl!}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
-                            <Button
-                              icon={<ExportOutlined />}
-                              title="Yeni Sekmede Aç"
-                            />
-                          </a>
-                        </div>
-                      ) : (
-                        <a href="#teklif">
-                          <Button type="primary" ghost>
-                            Benzer Sistem Talep Et
-                          </Button>
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </motion.div>
-              );
-            })}
+            {filtered.map((p) => (
+              <ProjectCard
+                key={p.id}
+                project={p}
+                onDetail={() => setSelected(p)}
+                onPreview={() => openPreview(p)}
+              />
+            ))}
           </AnimatePresence>
         </motion.div>
       </div>
 
-      {/* İnteraktif Canlı Iframe Önizleme Modalı (Responsive Switcher) */}
-      <Modal
-        open={!!livePreviewProject}
-        onCancel={() => setLivePreviewProject(null)}
-        footer={null}
-        width="94vw"
-        centered
-        styles={{ body: { padding: 0 } }}
-        title={
-          livePreviewProject && (
-            <div className="flex flex-wrap items-center justify-between gap-4 pr-8 py-1">
-              <div>
-                <span className="font-bold text-slate-900">
-                  {livePreviewProject.title}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-3">
-                <Segmented
-                  value={viewport}
-                  onChange={(val) =>
-                    setViewport(val as "DESKTOP" | "TABLET" | "MOBILE")
-                  }
-                  options={[
-                    {
-                      label: "Masaüstü",
-                      value: "DESKTOP",
-                      icon: <DesktopOutlined />,
-                    },
-                    {
-                      label: "Tablet",
-                      value: "TABLET",
-                      icon: <TabletOutlined />,
-                    },
-                    {
-                      label: "Mobil",
-                      value: "MOBILE",
-                      icon: <MobileOutlined />,
-                    },
-                  ]}
-                />
-                {livePreviewProject.demoUrl && (
-                  <a
-                    href={livePreviewProject.demoUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Button
-                      type="primary"
-                      size="small"
-                      icon={<ExportOutlined />}
+      <ConfigProvider theme={orionDarkTheme}>
+        <Modal
+          open={!!preview}
+          onCancel={() => setPreview(null)}
+          footer={null}
+          width="94vw"
+          centered
+          destroyOnHidden
+          styles={{ body: { padding: 0 } }}
+          title={
+            preview && (
+              <div className="flex flex-wrap items-center justify-between gap-4 py-1 pr-8">
+                <span className="font-display font-bold text-white">{preview.title}</span>
+                <div className="flex items-center gap-2">
+                  <div role="radiogroup" aria-label="Ekran boyutu" className="flex rounded-full border border-white/10 p-1">
+                    {viewports.map((v) => {
+                      const Icon = v.icon;
+                      const on = viewport === v.value;
+                      return (
+                        <button
+                          key={v.value}
+                          role="radio"
+                          aria-checked={on}
+                          onClick={() => setViewport(v.value)}
+                          className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${
+                            on ? "bg-white text-space" : "text-slate-300 hover:text-white"
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span className="hidden sm:inline">{v.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {preview.demoUrl && (
+                    <a
+                      href={preview.demoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-space"
                     >
-                      Tam Ekran
-                    </Button>
-                  </a>
-                )}
+                      Tam ekran <ArrowUpRight className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
-          )
-        }
-      >
-        {livePreviewProject?.demoUrl && (
-          <div className="bg-slate-200/80 h-[78vh] flex items-center justify-center overflow-hidden relative">
-            {iframeLoading && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100/80 z-10 gap-3">
-                <Spin size="large" />
-                <span className="text-xs font-medium text-slate-500">
-                  Canlı demo yükleniyor...
-                </span>
-              </div>
-            )}
-            <div
-              style={{ width: getViewportWidth() }}
-              className="h-full bg-white shadow-2xl transition-all duration-300 mx-auto"
-            >
-              <iframe
-                src={livePreviewProject.demoUrl}
-                title={livePreviewProject.title}
-                onLoad={() => setIframeLoading(false)}
-                className="w-full h-full border-0"
-              />
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      {/* Proje Detay Drawer */}
-      <Drawer
-        title={selectedProject?.title}
-        placement="right"
-        size={520}
-        onClose={() => setSelectedProject(null)}
-        open={!!selectedProject}
-      >
-        {selectedProject && (
-          <div className="space-y-6">
-            <div>
-              <Tag color="blue">{selectedProject.clientType}</Tag>
-              <p className="mt-4 text-slate-700 leading-relaxed text-base">
-                {selectedProject.description}
-              </p>
-            </div>
-
-            <div className="pt-6 border-t border-slate-100 flex flex-col gap-3">
-              {selectedProject.demoUrl && selectedProject.demoUrl !== "#" && (
-                <Button
-                  type="primary"
-                  size="large"
-                  block
-                  icon={<PlaySquareOutlined />}
-                  onClick={() => {
-                    const target = selectedProject;
-                    setSelectedProject(null);
-                    openLivePreview(target);
-                  }}
-                >
-                  Sayfa İçinde Canlı Test Et
-                </Button>
+            )
+          }
+        >
+          {preview?.demoUrl && (
+            <div className="relative flex h-[78vh] items-center justify-center overflow-hidden bg-black/40">
+              {iframeLoading && (
+                <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3">
+                  <Spin size="large" />
+                  <span className="text-xs text-slate-400">Demo yükleniyor…</span>
+                </div>
               )}
-              <a href="#teklif" onClick={() => setSelectedProject(null)}>
-                <Button size="large" block>
-                  İşletmeniz İçin Benzer Proje Teklifi Alın
-                </Button>
-              </a>
+              <div
+                style={{ width: viewports.find((v) => v.value === viewport)!.width }}
+                className="mx-auto h-full bg-white shadow-2xl transition-all duration-300"
+              >
+                <iframe
+                  src={preview.demoUrl}
+                  title={preview.title}
+                  onLoad={() => setIframeLoading(false)}
+                  className="h-full w-full border-0"
+                />
+              </div>
             </div>
-          </div>
-        )}
-      </Drawer>
+          )}
+        </Modal>
+
+        <Drawer
+          title={selected?.title}
+          placement="right"
+          size={520}
+          onClose={() => setSelected(null)}
+          open={!!selected}
+        >
+          {selected && (
+            <div className="space-y-8">
+              <div>
+                <span className="rounded-full border border-white/15 px-3 py-1 text-xs text-slate-300">
+                  {selected.clientType}
+                </span>
+                <p className="mt-5 text-base leading-relaxed text-slate-300">
+                  {selected.description}
+                </p>
+              </div>
+              <div className="flex flex-col gap-3 border-t border-white/10 pt-6">
+                {hasLive(selected) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const p = selected;
+                      setSelected(null);
+                      openPreview(p);
+                    }}
+                    className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-5 py-3 font-semibold text-space"
+                  >
+                    <Play className="h-4 w-4" aria-hidden="true" /> Canlı önizle
+                  </button>
+                )}
+                <a
+                  href="#teklif"
+                  onClick={() => setSelected(null)}
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-white/15 px-5 py-3 font-medium text-slate-200 hover:border-white/40"
+                >
+                  Benzer bir proje konuşalım
+                </a>
+              </div>
+            </div>
+          )}
+        </Drawer>
+      </ConfigProvider>
     </section>
   );
 }

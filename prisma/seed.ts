@@ -34,7 +34,7 @@ async function main() {
     where: { id: 1 },
     update: {},
     create: {
-      companyName: 'Orion Yazılım',
+      companyName: 'Orion Development',
       tagline: 'İşletmeler İçin Yüksek Performanslı Yazılım Mimarileri',
       email: 'iletisim@orionyazilim.com',
       // Gerçek numaralar .env üzerinden ya da admin panelindeki Ayarlar sayfasından girilir.

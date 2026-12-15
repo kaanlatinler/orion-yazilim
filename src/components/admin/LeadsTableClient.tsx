@@ -165,7 +165,7 @@ export function LeadsTableClient({
             </Button>
             <a
               href={`https://wa.me/${waPhone}?text=${encodeURIComponent(
-                `Merhaba ${record.fullName}, Orion Yazılım üzerinden ilettiğiniz "${record.serviceType}" talebinizle ilgili ulaşıyorum.`,
+                `Merhaba ${record.fullName}, Orion Development üzerinden ilettiğiniz "${record.serviceType}" talebinizle ilgili ulaşıyorum.`,
               )}`}
               target="_blank"
               rel="noopener noreferrer"

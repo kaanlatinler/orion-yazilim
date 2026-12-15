@@ -1,120 +1,167 @@
 "use client";
 
-import React from "react";
-import { Card, Tag } from "antd";
+import React, { useState } from "react";
 import {
-  GlobalOutlined,
-  CloudServerOutlined,
-  RobotOutlined,
-  DatabaseOutlined,
-} from "@ant-design/icons";
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+} from "framer-motion";
+import { Globe, Layers, Bot, ShieldCheck } from "lucide-react";
+import { Constellation } from "@/components/orion/Constellation";
+import { StarId } from "@/components/orion/stars";
 import { Reveal } from "@/components/motion/Reveal";
 
-const services = [
+const services: {
+  star: StarId;
+  starName: string;
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  features: string[];
+}[] = [
   {
-    icon: <GlobalOutlined className="text-2xl text-blue-700" />,
-    tag: "Kurumsal Web",
-    title: "Sektöre Özel Kurumsal Web Platformları",
+    star: "betelgeuse",
+    starName: "Betelgeuse",
+    icon: Globe,
+    title: "Kurumsal web platformları",
     description:
-      "Hukuk büroları, diş klinikleri, mühendislik firmaları ve gayrimenkul ofisleri için mevzuata uyumlu, yüksek dönüşümlü ve SEO odaklı kurumsal arayüzler.",
-    features: [
-      "Özel Yönetim Paneli",
-      "WhatsApp & Randevu Akışı",
-      "Yüksek Google Hız Skoru",
-    ],
+      "Markanızı doğru anlatan, hızlı açılan ve arama motorlarında bulunan web siteleri. İçeriği kendiniz yönetebileceğiniz bir panel ile birlikte.",
+    features: ["Yönetim paneli", "WhatsApp & randevu akışı", "SEO odaklı yapı"],
   },
   {
-    icon: <CloudServerOutlined className="text-2xl text-blue-700" />,
-    tag: "SaaS Ürünleri",
-    title: "Çok Kiracılı (Multi-Tenant) Bulut Yazılımlar",
+    star: "rigel",
+    starName: "Rigel",
+    icon: Layers,
+    title: "SaaS ürünleri",
     description:
-      "QR menü sistemleri, restoran POS çözümleri ve abonelik tabanlı B2B SaaS platformlarını sıfırdan ölçeklenebilir veritabanı mimarisiyle kodluyoruz.",
-    features: [
-      "Subdomain Yönlendirme",
-      "Rol Bazlı Yetkilendirme",
-      "Gerçek Zamanlı Raporlama",
-    ],
+      "Abonelikle satılan, çok müşterili bulut yazılımlarını fikir aşamasından ilk ödeme yapan kullanıcıya kadar birlikte inşa ediyoruz.",
+    features: ["Çok kiracılı mimari", "Rol bazlı yetki", "Anlık raporlama"],
   },
   {
-    icon: <RobotOutlined className="text-2xl text-blue-700" />,
-    tag: "Otomasyon & Entegrasyon",
-    title: "İş Süreci Otomasyonu ve Özel Botlar",
+    star: "bellatrix",
+    starName: "Bellatrix",
+    icon: Bot,
+    title: "Otomasyon ve entegrasyon",
     description:
-      "Tekrarlayan operasyonel görevleri ortadan kaldıran API entegrasyonları, veri toplama servisleri, Telegram/WhatsApp bildirim ve raporlama botları.",
-    features: [
-      "7/24 Otonom Çalışma",
-      "Üçüncü Parti API Bağlantısı",
-      "Hata & Log İzleme",
-    ],
+      "Ekibinizin her gün elle yaptığı işleri devralan botlar ve servisler. Kullandığınız araçları birbirine konuşturuyoruz.",
+    features: ["API entegrasyonları", "Telegram & WhatsApp botları", "Zamanlanmış raporlar"],
   },
   {
-    icon: <DatabaseOutlined className="text-2xl text-blue-700" />,
-    tag: "Bakım & Altyapı",
-    title: "Sunucu Yönetimi, Güvenlik ve Sürekli Geliştirme",
+    star: "saiph",
+    starName: "Saiph",
+    icon: ShieldCheck,
+    title: "Bakım ve sürekli gelişim",
     description:
-      "Mevcut projelerinizin performans optimizasyonu, veritabanı yedekleme otomasyonları, SSL güvenliği ve yeni modül geliştirmeleri.",
-    features: [
-      "Günlük Otomatik Yedek",
-      "DDoS & Güvenlik Sertleştirme",
-      "Öncelikli Destek Hattı",
-    ],
+      "Yayındaki sisteminizi güvende, güncel ve hızlı tutuyoruz. Yeni ihtiyaçlar çıktıkça ürününüz de büyümeye devam ediyor.",
+    features: ["Otomatik yedekleme", "Güvenlik güncellemeleri", "Yeni modüller"],
   },
 ];
 
-export function ServicesSection() {
+function ServiceCard({
+  service,
+  index,
+  onActive,
+}: {
+  service: (typeof services)[number];
+  index: number;
+  onActive: (id: StarId | null) => void;
+}) {
+  const mx = useMotionValue(-200);
+  const my = useMotionValue(-200);
+  const spotlight = useMotionTemplate`radial-gradient(380px circle at ${mx}px ${my}px, rgba(255,154,98,0.13), transparent 70%)`;
+  const Icon = service.icon;
+
   return (
-    <section id="hizmetler" className="py-24 bg-slate-50/70">
-      <div className="max-w-7xl mx-auto px-6">
-        <Reveal>
-          <div className="max-w-2xl">
-            <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
-              Uzmanlık Alanlarımız
-            </span>
-            <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-950 tracking-tight">
-              İşinizi büyüten uçtan uca yazılım çözümleri
-            </h2>
-            <p className="mt-4 text-slate-600 text-base">
-              Sadece arayüz tasarlamıyor; veritabanından sunucu güvenliğine
-              kadar tüm yaşam döngüsünü mühendislik disipliniyle kurguluyoruz.
-            </p>
-          </div>
-        </Reveal>
+    <Reveal delay={index * 0.06}>
+      <motion.article
+        tabIndex={0}
+        onPointerMove={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          mx.set(e.clientX - r.left);
+          my.set(e.clientY - r.top);
+        }}
+        onPointerEnter={() => onActive(service.star)}
+        onPointerLeave={() => {
+          onActive(null);
+          mx.set(-200);
+          my.set(-200);
+        }}
+        onFocus={() => onActive(service.star)}
+        onBlur={() => onActive(null)}
+        whileHover={{ y: -4 }}
+        transition={{ type: "spring", stiffness: 300, damping: 24 }}
+        className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.03] p-7 sm:p-8"
+      >
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: spotlight }}
+        />
+        <div className="relative flex items-start justify-between gap-4">
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5 text-white transition-colors group-hover:border-betelgeuse/40 group-hover:text-betelgeuse">
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <span className="font-mono text-[11px] tracking-[0.15em] text-slate-500 transition-colors group-hover:text-slate-300">
+            ✦ {service.starName}
+          </span>
+        </div>
+        <h3 className="relative mt-6 font-display text-2xl font-bold tracking-tight text-white">
+          {service.title}
+        </h3>
+        <p className="relative mt-3 text-[15px] leading-relaxed text-slate-400">
+          {service.description}
+        </p>
+        <ul className="relative mt-6 flex flex-wrap gap-2">
+          {service.features.map((f) => (
+            <li
+              key={f}
+              className="rounded-full border border-white/10 px-3 py-1 text-xs text-slate-300"
+            >
+              {f}
+            </li>
+          ))}
+        </ul>
+      </motion.article>
+    </Reveal>
+  );
+}
 
-        <div className="mt-14 grid md:grid-cols-2 gap-6">
-          {services.map((service, idx) => (
-            <Reveal key={service.title} delay={idx * 0.08}>
-              <Card
-                hoverable
-                className="h-full border-slate-200/80 hover:border-blue-300 transition-all duration-300"
-              >
-                <div className="flex items-start justify-between mb-5">
-                  <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center">
-                    {service.icon}
-                  </div>
-                  <Tag className="m-0 font-medium text-slate-600 bg-slate-100 border-0">
-                    {service.tag}
-                  </Tag>
-                </div>
+export function ServicesSection() {
+  const [active, setActive] = useState<StarId | null>(null);
 
-                <h3 className="text-xl font-bold text-slate-950">
-                  {service.title}
-                </h3>
-                <p className="mt-3 text-slate-600 text-sm leading-relaxed">
-                  {service.description}
-                </p>
-
-                <div className="mt-6 pt-5 border-t border-slate-100 flex flex-wrap gap-2">
-                  {service.features.map((feat) => (
-                    <span
-                      key={feat}
-                      className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-50 text-slate-700 border border-slate-200/70"
-                    >
-                      {feat}
-                    </span>
-                  ))}
-                </div>
-              </Card>
+  return (
+    <section id="hizmetler" className="relative py-28">
+      <div className="mx-auto grid max-w-6xl gap-14 px-6 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <div className="lg:sticky lg:top-28">
+            <Reveal>
+              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-betelgeuse">
+                01 · Ne yapıyoruz
+              </p>
+              <h2 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
+                Dört yıldız, <br />
+                tek takımyıldızı.
+              </h2>
+              <p className="mt-5 max-w-md text-slate-400">
+                Her hizmetimiz Orion&apos;un bir yıldızından adını alıyor. Tek
+                başlarına parlaklar; birlikte işinize yön gösteren bir harita
+                oluşturuyorlar.
+              </p>
             </Reveal>
+            <div className="mt-8 hidden max-w-[300px] lg:block">
+              <Constellation
+                highlight={active}
+                delay={0.2}
+                className="h-auto w-full overflow-visible"
+                title="Hizmetlerin Orion üzerindeki yerleri"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid gap-5 lg:col-span-7">
+          {services.map((s, i) => (
+            <ServiceCard key={s.star} service={s} index={i} onActive={setActive} />
           ))}
         </div>
       </div>

@@ -1,182 +1,211 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { Button, Tag } from "antd";
+import React, { useRef, useState } from "react";
 import {
-  ArrowRightOutlined,
-  PlayCircleOutlined,
-  CheckCircleFilled,
-} from "@ant-design/icons";
+  AnimatePresence,
+  motion,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { Starfield } from "@/components/orion/Starfield";
+import { Constellation } from "@/components/orion/Constellation";
+import { BELT, StarId } from "@/components/orion/stars";
 
-export function HeroSection() {
+const headline: { text: string; accent?: boolean }[][] = [
+  [{ text: "Dağınık" }, { text: "fikirleri," }],
+  [{ text: "parlayan", accent: true }, { text: "ürünlere", accent: true }],
+  [{ text: "bağlıyoruz." }],
+];
+
+export function HeroSection({ showWork = true }: { showWork?: boolean }) {
+  const ref = useRef<HTMLElement>(null);
+  const reduce = useReducedMotion();
+  const [found, setFound] = useState<StarId[]>([]);
+  const complete = found.length === BELT.length;
+
+  // İmlece göre hafif 3B eğim
+  const mx = useMotionValue(0);
+  const my = useMotionValue(0);
+  const rotX = useSpring(useTransform(my, [-0.5, 0.5], [8, -8]), { stiffness: 80, damping: 20 });
+  const rotY = useSpring(useTransform(mx, [-0.5, 0.5], [-10, 10]), { stiffness: 80, damping: 20 });
+
+  // Kaydırırken katmanlar farklı hızlarda uzaklaşır
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const textY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -80]);
+  const skyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 140]);
+  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    if (reduce) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    mx.set((e.clientX - rect.left) / rect.width - 0.5);
+    my.set((e.clientY - rect.top) / rect.height - 0.5);
+  };
+
+  const activate = (id: StarId) =>
+    setFound((f) => (f.includes(id) ? f : [...f, id]));
+
+  let wordIndex = 0;
+
   return (
-    <section className="relative bg-white pt-32 pb-20 md:pt-44 md:pb-32 overflow-hidden border-b border-slate-100">
-      {/* Minimalist Mimari Grid Arka Plan */}
-      <div
-        className="absolute inset-0 -z-10 opacity-[0.35]"
-        style={{
-          backgroundImage:
-            "linear-gradient(to right, #e2e8f0 1px, transparent 1px), linear-gradient(to bottom, #e2e8f0 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-        }}
-      />
-      <div className="absolute top-0 right-0 -z-10 w-[520px] h-[520px] bg-blue-50/80 rounded-full blur-3xl translate-x-1/3 -translate-y-1/4" />
+    <section
+      ref={ref}
+      onPointerMove={onPointerMove}
+      className="nebula grain relative isolate flex min-h-[100svh] items-center overflow-hidden pt-28 pb-20"
+    >
+      <Starfield />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-space" />
 
-      <div className="max-w-7xl mx-auto px-6 grid lg:grid-cols-12 gap-12 items-center">
-        {/* Sol Kolon: Editoryal Başlık & CTA */}
-        <div className="lg:col-span-7">
-          {/* <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.45 }}
+      <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-6 lg:grid-cols-12">
+        <motion.div style={{ y: textY, opacity: fade }} className="lg:col-span-7">
+          <motion.p
+            initial={{ opacity: 0, letterSpacing: "0.5em" }}
+            animate={{ opacity: 1, letterSpacing: "0.25em" }}
+            transition={{ duration: 1.2, ease: "easeOut" }}
+            className="font-mono text-[11px] text-slate-400"
           >
-            <Tag
-              color="blue"
-              className="px-3 py-1 text-xs font-semibold tracking-wide uppercase mb-6 rounded-full"
-            >
-              Kurumsal Web • Özel SaaS • İş Süreci Otomasyonu
-            </Tag>
-          </motion.div> */}
+            RA 05h 35m · Dec −05° · Orion
+          </motion.p>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.08 }}
-            className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold text-slate-950 tracking-tight leading-[1.08]"
-          >
-            İşletmeniz için{" "}
-            <span className="text-blue-700 underline decoration-blue-200 decoration-4 underline-offset-8">
-              ölçeklenebilir
-            </span>{" "}
-            dijital sistemler inşa ediyoruz.
-          </motion.h1>
+          <h1 className="mt-6 font-display text-[42px] font-extrabold leading-[1.02] tracking-tight text-white sm:text-6xl lg:text-[76px]">
+            {headline.map((line, li) => (
+              <span key={li} className="block overflow-hidden pb-1">
+                {line.map((w) => {
+                  const i = wordIndex++;
+                  return (
+                    <motion.span
+                      key={w.text}
+                      initial={reduce ? false : { y: "110%", rotate: 4 }}
+                      animate={{ y: "0%", rotate: 0 }}
+                      transition={{ duration: 0.8, delay: 0.15 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                      className={`mr-[0.22em] inline-block ${w.accent ? "text-gradient-orion" : ""}`}
+                    >
+                      {w.text}
+                    </motion.span>
+                  );
+                })}
+              </span>
+            ))}
+          </h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.16 }}
-            className="mt-6 text-lg text-slate-600 leading-relaxed max-w-2xl"
+            transition={{ duration: 0.7, delay: 0.75 }}
+            className="mt-7 max-w-xl text-lg leading-relaxed text-slate-300"
           >
-            Hazır kalıplar yerine iş modelinize özel yüksek hızlı web
-            platformları, çok kiracılı SaaS ürünleri ve operasyonel yükünüzü
-            sıfırlayan yönetim panelleri geliştiriyoruz.
+            Web platformları, SaaS ürünleri ve iş süreci otomasyonları
+            tasarlıyor, geliştiriyor ve yayına alıyoruz. Her proje, doğru
+            noktaları doğru sırayla birleştirmekle başlar.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55, delay: 0.24 }}
-            className="mt-9 flex flex-wrap items-center gap-4"
+            transition={{ duration: 0.7, delay: 0.9 }}
+            className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <a href="#teklif">
-              <Button
-                type="primary"
-                size="large"
-                icon={<ArrowRightOutlined />}
-                iconPlacement="end"
-              >
-                Projenizi Planlayalım
-              </Button>
+            <a
+              href="#teklif"
+              className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-[15px] font-semibold text-space transition-shadow hover:shadow-[0_0_40px_-6px_rgba(255,154,98,0.8)]"
+            >
+              Projeni anlat
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
             </a>
-            <a href="#demolar">
-              <Button
-                size="large"
-                icon={<PlayCircleOutlined />}
-                className="border-slate-300 text-slate-800"
-              >
-                Canlı Demoları İncele
-              </Button>
+            <a
+              href={showWork ? "#isler" : "#hizmetler"}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 px-6 py-3.5 text-[15px] font-medium text-slate-200 transition-colors hover:border-white/40 hover:text-white"
+            >
+              {showWork ? "İşlerimize göz at" : "Neler yapıyoruz?"}
             </a>
           </motion.div>
+        </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.35 }}
-            className="mt-10 pt-8 border-t border-slate-200/70 flex flex-wrap gap-x-8 gap-y-3 text-sm text-slate-600"
-          >
-            <span className="flex items-center gap-2">
-              <CheckCircleFilled className="text-emerald-600" /> 3–5 İş Gününde
-              Hızlı Kurulum
-            </span>
-            <span className="flex items-center gap-2">
-              <CheckCircleFilled className="text-emerald-600" /> Özel Yönetim
-              Paneli & Veritabanı
-            </span>
-            <span className="flex items-center gap-2">
-              <CheckCircleFilled className="text-emerald-600" /> %99+ Lighthouse
-              Performans Skoru
-            </span>
-          </motion.div>
-        </div>
-
-        {/* Sağ Kolon: İnteraktif Mimari Kartı */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96, y: 20 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.2 }}
-          className="lg:col-span-5"
+          style={{ y: skyY }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 1.2, delay: 0.2 }}
+          className="relative lg:col-span-5"
         >
-          <div className="bg-slate-950 text-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-slate-800 relative">
-            <div className="flex items-center justify-between pb-5 border-b border-slate-800">
-              <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-rose-500" />
-                <span className="w-3 h-3 rounded-full bg-amber-400" />
-                <span className="w-3 h-3 rounded-full bg-emerald-500" />
-              </div>
-              <span className="text-xs font-mono text-slate-400">
-                projeniz // yayında
-              </span>
-            </div>
+          <motion.div
+            style={{ rotateX: rotX, rotateY: rotY, transformPerspective: 900 }}
+            className="mx-auto w-full max-w-[420px]"
+          >
+            <Constellation
+              found={found}
+              onStarActivate={activate}
+              className="h-auto w-full overflow-visible"
+              title="Orion takımyıldızı. Kemerdeki üç yıldız tıklanabilir."
+            />
+          </motion.div>
 
-            <div className="mt-6 space-y-4">
-              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-slate-400 uppercase tracking-wider">
-                    Web Sitesi & Uygulama
+          <div className="mt-2 flex justify-center" aria-live="polite">
+            <AnimatePresence mode="wait">
+              {!complete ? (
+                <motion.p
+                  key="hint"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ delay: found.length ? 0 : 2.6 }}
+                  className="flex items-center gap-3 font-mono text-[11px] text-slate-400"
+                >
+                  <span>Avcının kemerinde üç yıldız saklı. Bul ve dokun.</span>
+                  <span className="flex gap-1" aria-label={`${found.length} / 3 bulundu`}>
+                    {BELT.map((b) => (
+                      <span
+                        key={b}
+                        className={`h-1.5 w-1.5 rounded-full transition-colors ${
+                          found.includes(b) ? "bg-betelgeuse" : "bg-white/20"
+                        }`}
+                      />
+                    ))}
+                  </span>
+                </motion.p>
+              ) : (
+                <motion.div
+                  key="done"
+                  initial={{ opacity: 0, y: 12, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ type: "spring", stiffness: 260, damping: 22 }}
+                  className="max-w-sm rounded-2xl border border-betelgeuse/30 bg-space-2/80 p-4 text-sm backdrop-blur"
+                >
+                  <p className="flex items-center gap-2 font-semibold text-white">
+                    <Sparkles className="h-4 w-4 text-betelgeuse" /> Kemer tamam.
                   </p>
-                  <p className="text-base font-semibold mt-0.5">
-                    Hızlı, güvenli ve mobil uyumlu
+                  <p className="mt-1 text-slate-300">
+                    Ayrıntıları fark eden birisiniz. Biz de öyleyiz.{" "}
+                    <a href="#teklif" className="font-medium text-rigel underline-offset-4 hover:underline">
+                      Tanışalım →
+                    </a>
                   </p>
-                </div>
-                <span className="px-2.5 py-1 text-xs font-mono rounded bg-emerald-500/15 text-emerald-400">
-                  CANLI
-                </span>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-900/90 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <p className="text-xs text-slate-400 uppercase tracking-wider">
-                    Yönetim Paneli
-                  </p>
-                  <p className="text-base font-semibold mt-0.5">
-                    İçeriğinizi kendiniz yönetin
-                  </p>
-                </div>
-                <span className="px-2.5 py-1 text-xs font-mono rounded bg-blue-500/15 text-blue-400">
-                  SİZDE
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 pt-2">
-                <div className="p-4 rounded-xl bg-blue-600/15 border border-blue-500/30">
-                  <p className="text-2xl font-bold text-white">&lt; 0.8s</p>
-                  <p className="text-xs text-blue-200 mt-1">
-                    Ortalama Sayfa Açılışı
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl bg-slate-900 border border-slate-800">
-                  <p className="text-2xl font-bold text-white">7/24</p>
-                  <p className="text-xs text-slate-400 mt-1">
-                    Kesintisiz Teknik Destek
-                  </p>
-                </div>
-              </div>
-            </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </motion.div>
       </div>
+
+      <motion.a
+        href="#hizmetler"
+        aria-label="Aşağı kaydır"
+        style={{ opacity: fade }}
+        className="absolute bottom-8 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-2 font-mono text-[10px] uppercase tracking-[0.3em] text-slate-500 md:flex"
+      >
+        Keşfet
+        <span className="relative h-10 w-px overflow-hidden bg-white/10">
+          <motion.span
+            className="absolute inset-x-0 top-0 h-4 bg-gradient-to-b from-transparent to-white"
+            animate={reduce ? undefined : { y: [-16, 40] }}
+            transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          />
+        </span>
+      </motion.a>
     </section>
   );
 }

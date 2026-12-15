@@ -37,7 +37,7 @@ export default async function AdminDashboardPage() {
       <div>
         <h1 className="text-2xl font-bold text-slate-900">Yönetim Özeti</h1>
         <p className="text-slate-500 text-sm mt-1">
-          Orion Yazılım vitrini ve müşteri taleplerinin anlık durumu
+          Orion Development vitrini ve müşteri taleplerinin anlık durumu
         </p>
       </div>
 
