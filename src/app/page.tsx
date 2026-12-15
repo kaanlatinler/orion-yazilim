@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { Navbar } from "@/components/public/Navbar";
 import { HeroSection } from "@/components/public/HeroSection";
 import { ServicesSection } from "@/components/public/ServicesSection";
+import { SalesSection } from "@/components/public/SalesSection";
 import { ProcessSection } from "@/components/public/ProcessSection";
 import { DemoShowcase, ProjectItem } from "@/components/public/DemoShowcase";
 import { ContactSection } from "@/components/public/ContactSection";
@@ -65,6 +66,7 @@ export default async function HomePage() {
         <main id="icerik" className="flex-1">
           <HeroSection showWork={projects.length > 0} />
           <ServicesSection />
+          <SalesSection />
           <ProcessSection />
           {projects.length > 0 && <DemoShowcase projects={projects} />}
           <ContactSection

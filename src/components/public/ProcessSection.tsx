@@ -62,7 +62,7 @@ export function ProcessSection() {
       <div className="mx-auto max-w-6xl px-6">
         <Reveal>
           <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-rigel">
-            02 · Nasıl çalışıyoruz
+            03 · Nasıl çalışıyoruz
           </p>
           <h2 className="mt-4 max-w-2xl font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
             Avcının kemeri gibi: <span className="text-slate-500">üç adım, tek çizgi.</span>

@@ -13,6 +13,7 @@ export function Footer({ companyName, showWork = true }: { companyName: string; 
         </div>
         <nav aria-label="Alt menü" className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-400">
           <a href="#hizmetler" className="text-slate-400 transition-colors hover:text-white">Hizmetler</a>
+          <a href="#satis" className="text-slate-400 transition-colors hover:text-white">Satış</a>
           <a href="#surec" className="text-slate-400 transition-colors hover:text-white">Süreç</a>
           {showWork && <a href="#isler" className="text-slate-400 transition-colors hover:text-white">İşler</a>}
           <a href="#teklif" className="text-slate-400 transition-colors hover:text-white">İletişim</a>

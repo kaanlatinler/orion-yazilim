@@ -13,7 +13,6 @@ import {
 } from "framer-motion";
 import {
   ArrowUpRight,
-  Code2,
   Eye,
   Monitor,
   Play,
@@ -139,13 +138,6 @@ function ProjectCard({
 
       <div className="flex flex-1 flex-col justify-between p-6">
         <p className="text-[15px] leading-relaxed text-slate-400">{project.summary}</p>
-        <div className="mt-5 flex flex-wrap gap-1.5">
-          {project.techStack.map((t) => (
-            <span key={t} className="font-mono text-[11px] text-slate-500">
-              #{t.replace(/\s+/g, "")}
-            </span>
-          ))}
-        </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-white/10 pt-5">
           <button
@@ -214,7 +206,7 @@ export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <div>
               <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-betelgeuse">
-                03 · Seçili işler
+                04 · Seçili işler
               </p>
               <h2 className="mt-4 max-w-xl font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
                 Anlatmak yerine <span className="text-gradient-orion">gösterelim.</span>
@@ -363,20 +355,6 @@ export function DemoShowcase({ projects }: { projects: ProjectItem[] }) {
                   {selected.description}
                 </p>
               </div>
-              {selected.techStack.length > 0 && (
-                <div>
-                  <h4 className="mb-3 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider text-slate-500">
-                    <Code2 className="h-4 w-4" aria-hidden="true" /> Kullanılan teknolojiler
-                  </h4>
-                  <div className="flex flex-wrap gap-2">
-                    {selected.techStack.map((t) => (
-                      <span key={t} className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm text-slate-200">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
               <div className="flex flex-col gap-3 border-t border-white/10 pt-6">
                 {hasLive(selected) && (
                   <button

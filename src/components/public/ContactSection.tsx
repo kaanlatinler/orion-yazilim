@@ -22,6 +22,10 @@ export function ContactSection({
   whatsapp,
   address,
 }: ContactProps) {
+  // Yer tutucu (555 000 00 00) veya boş numara ziyaretçiye gösterilmez.
+  const whatsappDigits = (whatsapp ?? "").replace(/\D/g, "");
+  const hasRealWhatsapp =
+    whatsappDigits.length >= 10 && !whatsappDigits.endsWith("5550000000");
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -41,9 +45,9 @@ export function ContactSection({
       setSent(true);
     } catch {
       setError(
-        whatsapp
+        hasRealWhatsapp
           ? "Mesajınız gönderilemedi. Lütfen tekrar deneyin ya da WhatsApp üzerinden yazın."
-          : "Mesajınız gönderilemedi. Lütfen biraz sonra tekrar deneyin.",
+          : "Mesajınız gönderilemedi. Lütfen tekrar deneyin veya e-posta ile ulaşın.",
       );
     } finally {
       setLoading(false);
@@ -57,7 +61,7 @@ export function ContactSection({
         <div className="lg:col-span-5">
           <Reveal>
             <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-rigel">
-              04 · İletişim
+              05 · İletişim
             </p>
             <h2 className="mt-4 font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl">
               Bir sonraki yıldız <span className="text-gradient-orion">sizin projeniz</span> olsun.
@@ -84,9 +88,9 @@ export function ContactSection({
               )}
             </ul>
 
-            {whatsapp && (
+            {hasRealWhatsapp && (
               <a
-                href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(
+                href={`https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
                   `Merhaba ${companyName}, bir proje hakkında konuşmak istiyorum.`,
                 )}`}
                 target="_blank"

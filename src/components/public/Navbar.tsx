@@ -8,6 +8,7 @@ import { OrionWordmark } from "@/components/orion/Logo";
 
 const navLinks = [
   { label: "Hizmetler", href: "#hizmetler" },
+  { label: "Satış", href: "#satis" },
   { label: "Süreç", href: "#surec" },
   { label: "İşler", href: "#isler" },
   { label: "İletişim", href: "#teklif" },
