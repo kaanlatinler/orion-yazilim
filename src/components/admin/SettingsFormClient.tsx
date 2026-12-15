@@ -57,8 +57,8 @@ export function SettingsFormClient({
               companyName: "Orion Yazılım",
               tagline: "İşletmeler İçin Ölçeklenebilir Dijital Sistemler",
               email: "iletisim@orionyazilim.com",
-              phone: "+90 555 000 00 00",
-              whatsapp: "905550000000",
+              phone: "",
+              whatsapp: "",
               address: "Antalya, Türkiye",
             }
           }

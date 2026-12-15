@@ -1,9 +1,22 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
 
-const secretKey = new TextEncoder().encode(
-  process.env.JWT_SECRET || 'orion-yazilim-default-secret-key-2026'
-);
+// JWT_SECRET zorunludur: varsayılan bir anahtara düşmek, herkesin bildiği bir
+// anahtarla sahte yönetici oturumu üretilebilmesi anlamına gelir.
+let cachedSecretKey: Uint8Array | null = null;
+
+function getSecretKey(): Uint8Array {
+  if (cachedSecretKey) return cachedSecretKey;
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.trim().length < 32) {
+    throw new Error(
+      'JWT_SECRET ortam değişkeni tanımlı değil veya 32 karakterden kısa. ' +
+        'Örn: `openssl rand -base64 48` ile üretip .env dosyasına ekleyin.'
+    );
+  }
+  cachedSecretKey = new TextEncoder().encode(secret);
+  return cachedSecretKey;
+}
 
 export const COOKIE_NAME = 'orion_admin_token';
 
@@ -19,10 +32,11 @@ export async function signAdminToken(payload: AdminPayload): Promise<string> {
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
     .setExpirationTime('7d')
-    .sign(secretKey);
+    .sign(getSecretKey());
 }
 
 export async function verifyAdminToken(token: string): Promise<AdminPayload | null> {
+  const secretKey = getSecretKey();
   try {
     const { payload } = await jwtVerify(token, secretKey);
     return payload as unknown as AdminPayload;

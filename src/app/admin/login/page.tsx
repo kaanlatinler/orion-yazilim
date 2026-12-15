@@ -67,7 +67,7 @@ export default function AdminLoginPage() {
             >
               <Input
                 prefix={<MailOutlined className="text-slate-400" />}
-                placeholder="admin@orionyazilim.com"
+                placeholder="E-posta adresiniz"
               />
             </Form.Item>
 
