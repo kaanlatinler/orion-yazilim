@@ -20,7 +20,7 @@ async function main() {
     where: { id: 1 },
     update: {},
     create: {
-      companyName: 'Orion Yazılım',
+      companyName: 'Orion Development',
       tagline: 'İşletmeler İçin Yüksek Performanslı Yazılım Mimarileri',
       email: 'iletisim@orionyazilim.com',
       phone: '+90 555 000 00 00',

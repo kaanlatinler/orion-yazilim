@@ -54,7 +54,7 @@ export function SettingsFormClient({
           layout="vertical"
           initialValues={
             initialData || {
-              companyName: "Orion Yazılım",
+              companyName: "Orion Development",
               tagline: "İşletmeler İçin Ölçeklenebilir Dijital Sistemler",
               email: "iletisim@orionyazilim.com",
               phone: "+90 555 000 00 00",

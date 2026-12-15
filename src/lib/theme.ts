@@ -1,4 +1,4 @@
-import type { ThemeConfig } from 'antd';
+import { theme as antdTheme, type ThemeConfig } from 'antd';
 
 export const orionTheme: ThemeConfig = {
   token: {
@@ -34,5 +34,30 @@ export const orionTheme: ThemeConfig = {
       headerColor: '#334155',
       headerSplitColor: 'transparent',
     },
+  },
+};
+
+/** Herkese açık sayfadaki (koyu, uzay temalı) antd bileşenleri için tema */
+export const orionDarkTheme: ThemeConfig = {
+  algorithm: antdTheme.darkAlgorithm,
+  token: {
+    colorPrimary: '#9cc0ff',
+    colorInfo: '#9cc0ff',
+    colorBgBase: '#05070f',
+    colorBgContainer: 'rgba(255,255,255,0.04)',
+    colorBgElevated: '#0d1222',
+    colorBorder: 'rgba(255,255,255,0.12)',
+    colorTextBase: '#e2e8f0',
+    colorTextPlaceholder: '#64748b',
+    fontFamily: 'var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif',
+    borderRadius: 12,
+    controlHeight: 46,
+  },
+  components: {
+    Input: { activeBorderColor: '#9cc0ff', hoverBorderColor: 'rgba(255,255,255,0.3)' },
+    Select: { optionSelectedBg: 'rgba(156,192,255,0.15)' },
+    Form: { labelColor: '#cbd5e1' },
+    Modal: { contentBg: '#0a0e1c', headerBg: '#0a0e1c' },
+    Drawer: { colorBgElevated: '#0a0e1c' },
   },
 };
