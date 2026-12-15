@@ -2,64 +2,54 @@
 
 import React from "react";
 import {
-  ShoppingOutlined,
   GlobalOutlined,
-  ApartmentOutlined,
+  AppstoreOutlined,
+  RobotOutlined,
   ApiOutlined,
   ArrowRightOutlined,
 } from "@ant-design/icons";
 import { Reveal } from "@/components/motion/Reveal";
 
 /*
- * TICARET BÖLÜMÜ — YER TUTUCU İÇERİK
- * ------------------------------------------------------------------
- * Aşağıdaki metinler, Orion Development'ın ticaret faaliyetleri henüz
- * netleşmediği için genel tutulmuş taslak metinlerdir. Ziyaretçiye
- * "yer tutucu" ibaresi gösterilmez; doğru olmayan bir iddia da yoktur.
- * Kesinleşen bilgilerle güncellemek için yalnızca bu dosyadaki
- * `tradeAreas`, `steps` ve başlık metinlerini düzenlemek yeterli.
- *
- * TODO(Kaan): Ürün grupları (ne satılıyor/tedarik ediliyor?)
- * TODO(Kaan): Hedef müşteri (B2B, bayi, son kullanıcı?)
- * TODO(Kaan): Coğrafya (yurt içi / ithalat / ihracat?)
- * TODO(Kaan): Online satış kanalı var mı (e-ticaret, pazar yeri)?
+ * SATIŞ BÖLÜMÜ
+ * Orion Development'ın ticaret tarafı: geliştirdiği web sitelerini ve
+ * yazılım programlarını satması. Satış yurt içinde ve site üzerinden
+ * iletişimle yürür; online mağaza yoktur. Yeni bir ürün türü eklemek için
+ * `offers` dizisine bir öğe eklemek yeterli.
  */
 
-const tradeAreas = [
-  {
-    icon: <ShoppingOutlined className="text-xl" />,
-    // TODO(Kaan): Gerçek ürün grubuyla değiştirin.
-    title: "Ürün Tedariki",
-    description:
-      "İşletmenizin ihtiyaç duyduğu ürünleri güvenilir kaynaklardan bulur, fiyat ve kaliteyi karşılaştırarak size en uygun teklifi sunarız.",
-  },
-  {
-    icon: <ApartmentOutlined className="text-xl" />,
-    // TODO(Kaan): B2B / toptan satış yapılıyor mu?
-    title: "Kurumsal Satış",
-    description:
-      "Şirketlere özel fiyatlandırma, düzenli sipariş planlaması ve tek noktadan iletişimle satın alma sürecinizi sadeleştiririz.",
-  },
+const offers = [
   {
     icon: <GlobalOutlined className="text-xl" />,
-    // TODO(Kaan): İthalat/ihracat yoksa bu kartı kaldırın veya değiştirin.
-    title: "Tedarik Ağı",
+    title: "Web Siteleri",
     description:
-      "Üretici ve distribütörlerle kurduğumuz ilişkiler sayesinde doğru ürünü doğru zamanda kapınıza ulaştırırız.",
+      "Kiralama, mühendislik, danışmanlık ve benzeri işletmeler için tanıtım ve rezervasyon odaklı web sitelerini işinize göre uyarlayıp teslim ederiz.",
+  },
+  {
+    icon: <AppstoreOutlined className="text-xl" />,
+    title: "Yazılım Programları",
+    description:
+      "İşinizdeki tekrar eden işleri kolaylaştıran masaüstü ve web tabanlı programları geliştirir, kullanıma hazır şekilde size satarız.",
+  },
+  {
+    icon: <RobotOutlined className="text-xl" />,
+    title: "Discord & Otomasyon Botları",
+    description:
+      "Topluluk yönetimi, bildirim ve moderasyon için özel Discord botları ile rutin işleri sizin yerinize yapan otomasyonlar.",
   },
 ];
 
 const steps = [
-  { label: "İhtiyacı dinleriz" },
-  { label: "Teklif hazırlarız" },
-  { label: "Tedarik ederiz" },
-  { label: "Teslim ve takip" },
+  { label: "Bize yazın" },
+  { label: "İhtiyacı konuşalım" },
+  { label: "Uyarlayıp geliştirelim" },
+  { label: "Teslim ve destek" },
 ];
 
-export function TradeSection() {
+export function SalesSection() {
   return (
     <section
-      id="ticaret"
+      id="satis"
       className="relative py-24 bg-white border-t border-slate-100 overflow-hidden"
     >
       {/* Arka plan parıltısı */}
@@ -73,16 +63,15 @@ export function TradeSection() {
           <Reveal>
             <div className="max-w-xl">
               <span className="text-xs font-bold uppercase tracking-[0.2em] text-blue-700">
-                Ticaret
+                Satış
               </span>
               <h2 className="mt-3 text-3xl sm:text-4xl font-extrabold text-slate-950 tracking-tight">
-                Sadece yazılım değil, işinizin ihtiyaç duyduğu ürünler de
+                Geliştirdiğimiz yazılımları size hazır olarak sunuyoruz
               </h2>
               <p className="mt-4 text-slate-600 text-base leading-relaxed">
-                Orion Development yazılım geliştirmenin yanında ticaret de
-                yapar. Bir yandan dijital altyapınızı kurarken, diğer yandan
-                işinizi yürütmek için gereken ürünlerin tedarikinde de yanınızda
-                oluruz.
+                Orion Development web siteleri ve yazılım programları geliştirir
+                ve satar. İhtiyacınızı bize anlatın; size uygun çözümü birlikte
+                belirleyelim, işinize göre uyarlayıp teslim edelim.
               </p>
 
               {/* Yazılım + Ticaret birleşimi */}
@@ -96,11 +85,11 @@ export function TradeSection() {
                     <ApiOutlined className="text-xl" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-lg">Tek muhatap, iki uzmanlık</h3>
+                    <h3 className="font-bold text-lg">Yazılımı yapanla doğrudan konuşun</h3>
                     <p className="mt-1.5 text-sm text-slate-300 leading-relaxed">
-                      Yazılım ve ürün tedarikini aynı ekipten almak; iletişimi
-                      kolaylaştırır, süreci hızlandırır ve sorumluluğu tek
-                      noktada toplar.
+                      Aracı yok. Sorunuzu, talebinizi ya da değişiklik
+                      isteğinizi doğrudan yazılımı geliştirene iletirsiniz;
+                      süreç hızlı ve şeffaf ilerler.
                     </p>
                   </div>
                 </div>
@@ -125,19 +114,19 @@ export function TradeSection() {
           </Reveal>
 
           <div className="flex flex-col gap-4">
-            {tradeAreas.map((area, idx) => (
-              <Reveal key={area.title} delay={idx * 0.1}>
+            {offers.map((offer, idx) => (
+              <Reveal key={offer.title} delay={idx * 0.1}>
                 <div className="group relative rounded-2xl border border-slate-200/80 bg-white p-6 transition-all duration-300 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-100/60 hover:-translate-y-0.5">
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 shrink-0 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center transition-colors group-hover:bg-blue-700 group-hover:text-white">
-                      {area.icon}
+                      {offer.icon}
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-slate-950">
-                        {area.title}
+                        {offer.title}
                       </h3>
                       <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                        {area.description}
+                        {offer.description}
                       </p>
                     </div>
                   </div>
@@ -150,7 +139,7 @@ export function TradeSection() {
                 href="#teklif"
                 className="group inline-flex items-center gap-2 mt-2 text-sm font-semibold text-blue-700 hover:text-blue-900 transition-colors"
               >
-                Ürün talebiniz için bize yazın
+                Neye ihtiyacınız olduğunu anlatın
                 <ArrowRightOutlined className="transition-transform group-hover:translate-x-1" />
               </a>
             </Reveal>
